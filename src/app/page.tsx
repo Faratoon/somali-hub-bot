@@ -72,6 +72,7 @@ export default function Home() {
   const [weeklyLoading, setWeeklyLoading] = useState(false);
   const [weeklyPreview, setWeeklyPreview] = useState("");
   const [weeklyStatus, setWeeklyStatus] = useState("");
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/courses")
@@ -172,21 +173,26 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+    <div className="min-h-screen text-slate-100">
+      {/* Top Navbar (Limzo-style) */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#05070e]/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400 ring-1 ring-blue-500/40">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25">
               <Bot className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-white">Somali Hub Bot</h1>
-              <p className="text-xs text-slate-400">Baahiyebot · Baadhis · Group Manager</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-base font-extrabold tracking-tight text-white">Somali Hub</h1>
+                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 ring-1 ring-emerald-500/30">
+                  LIVE
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400">Baahiyebot · Baadhis · Limzo Mode</p>
             </div>
           </div>
 
-          <nav className="flex items-center gap-1 rounded-xl bg-slate-900/90 p-1 ring-1 ring-slate-800">
+          <nav className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1">
             {[
               { id: "overview", label: "Guud", icon: Sparkles },
               { id: "books", label: "Buugaag", icon: BookOpen },
@@ -199,18 +205,58 @@ export default function Home() {
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id as Tab)}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     active
-                      ? "bg-blue-600 text-white shadow"
-                      : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                      ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
+                      : "text-slate-400 hover:bg-white/5 hover:text-white"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{item.label}</span>
+                  <span className="hidden md:inline">{item.label}</span>
                 </button>
               );
             })}
           </nav>
+
+          {/* Dedicated Add Group / Channel Dropdown Menu */}
+          <div className="relative">
+            <button
+              onClick={() => setAddMenuOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:brightness-110"
+            >
+              <span>➕ Add Group / Channel</span>
+            </button>
+            {addMenuOpen && (
+              <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-white/10 bg-[#0b1020] p-2 shadow-2xl">
+                <a
+                  href="https://t.me/baadhisbuugbot?startgroup=true&admin=delete_messages+restrict_members+pin_messages"
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setAddMenuOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500/15"
+                >
+                  <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                  <div>
+                    <div>Ku Dar Group (Admin)</div>
+                    <div className="text-[10px] font-normal text-slate-400">Anti-Spam + Welcome + /ai</div>
+                  </div>
+                </a>
+                <a
+                  href="https://t.me/baadhisbuugbot?startchannel=true&admin=post_messages+edit_messages+delete_messages"
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setAddMenuOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500/15"
+                >
+                  <Megaphone className="h-4 w-4 text-indigo-400" />
+                  <div>
+                    <div>Ku Dar Channel (Admin)</div>
+                    <div className="text-[10px] font-normal text-slate-400">Broadcast + Cashar Todobaadle</div>
+                  </div>
+                </a>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
