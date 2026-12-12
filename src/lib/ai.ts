@@ -9,13 +9,16 @@ export async function askFreeAI(
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
 
   if (geminiKey) {
-    for (const model of ["gemini-2.5-flash", "gemini-2.0-flash"]) {
+    for (const model of ["gemini-flash-latest", "gemini-2.5-flash", "gemma-4-26b-a4b-it"]) {
       try {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": geminiKey,
+            },
             body: JSON.stringify({
               system_instruction: { parts: [{ text: sys }] },
               contents: [{ role: "user", parts: [{ text: question }] }],
