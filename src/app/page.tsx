@@ -459,8 +459,27 @@ export default function Home() {
                 <h2 className="text-base font-bold text-white">Ilaalinta Groups-ka (Limzo Mode)</h2>
               </div>
               <p className="text-xs text-slate-400">
-                Bot-ka ku dar group-kaaga <b>Admin</b> ahaan si uu u shaqeeyo:
+                Bot-ka ku dar group-kaaga ama channel-kaaga <b>Admin</b> ahaan hal click:
               </p>
+
+              <div className="flex flex-wrap gap-2.5">
+                <a
+                  href="https://t.me/baadhisbuugbot?startgroup=true&admin=delete_messages+restrict_members+pin_messages"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                >
+                  ➕ Ku Dar Group (Admin)
+                </a>
+                <a
+                  href="https://t.me/baadhisbuugbot?startchannel=true&admin=post_messages+edit_messages+delete_messages"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-500"
+                >
+                  ➕ Ku Dar Channel (Admin)
+                </a>
+              </div>
 
               <div className="space-y-3">
                 <label className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-3.5">

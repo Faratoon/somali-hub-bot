@@ -5,6 +5,9 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://somali-hub-bot.verce
 const SUBSTACK_URL = "https://dhegeysobuug.substack.com";
 const GITHUB_URL = "https://github.com/Faratoon";
 const CONTACT = "@Mfaratoon";
+const BOT_USERNAME = "baadhisbuugbot";
+const ADD_GROUP_URL = `https://t.me/${BOT_USERNAME}?startgroup=true&admin=delete_messages+restrict_members+pin_messages`;
+const ADD_CHANNEL_URL = `https://t.me/${BOT_USERNAME}?startchannel=true&admin=post_messages+edit_messages+delete_messages`;
 const MAX_FREE_QUESTIONS = 10;
 
 // In-memory per-instance counter (tracks up to 10 free AI questions per user)
@@ -59,6 +62,10 @@ export function isSpamMessage(text: string): boolean {
 const MAIN_MENU_KEYBOARD = {
   inline_keyboard: [
     [
+      { text: "➕ Ku Dar Group (Admin)", url: ADD_GROUP_URL },
+      { text: "➕ Ku Dar Channel (Admin)", url: ADD_CHANNEL_URL },
+    ],
+    [
       { text: "📚 Raadi Buugaag", callback_data: "menu_buug" },
       { text: "🎓 Casharrada AI", callback_data: "menu_koorso" },
     ],
@@ -101,6 +108,10 @@ async function sendMenuResponse(chatId: number | string, key: string) {
           `Dooro qaybta aad maamulayso hoos:`,
         {
           inline_keyboard: [
+            [
+              { text: "➕ Ku Dar Group (Admin)", url: ADD_GROUP_URL },
+              { text: "➕ Ku Dar Channel (Admin)", url: ADD_CHANNEL_URL },
+            ],
             [
               { text: "🛡️ Maamulka Groups", callback_data: "menu_groups" },
               { text: "📢 Maamulka Channels", callback_data: "menu_channels" },
@@ -364,6 +375,22 @@ export async function handleTelegramUpdate(update: TelegramUpdate) {
   // 4. Unified Commands
   if (cmd === "/start" || cmd === "/menu") return void (await sendMenuResponse(chatId, "menu_start"));
   if (cmd === "/admin") return void (await sendMenuResponse(chatId, "menu_admin"));
+  if (cmd === "/addgroup") {
+    await sendMessage(
+      chatId,
+      `➕ <b>Ku dar bot-ka Group-kaaga Admin ahaan</b> (Anti-Spam + Welcome + /buug + /ai):`,
+      { inline_keyboard: [[{ text: "➕ Ku Dar Group Hadda", url: ADD_GROUP_URL }]] }
+    );
+    return;
+  }
+  if (cmd === "/addchannel") {
+    await sendMessage(
+      chatId,
+      `➕ <b>Ku dar bot-ka Channel-kaaga Admin ahaan</b> (Broadcast + Cashar Todobaadle):`,
+      { inline_keyboard: [[{ text: "➕ Ku Dar Channel Hadda", url: ADD_CHANNEL_URL }]] }
+    );
+    return;
+  }
   if (cmd === "/caawin" || cmd === "/help") return void (await sendMenuResponse(chatId, "menu_caawin"));
   if (cmd === "/groups" || cmd === "/antispam") return void (await sendMenuResponse(chatId, "menu_groups"));
   if (cmd === "/channels") return void (await sendMenuResponse(chatId, "menu_channels"));
