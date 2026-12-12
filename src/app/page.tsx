@@ -66,6 +66,13 @@ export default function Home() {
   const [antiSpam, setAntiSpam] = useState(true);
   const [welcomeMsg, setWelcomeMsg] = useState(true);
 
+  // Weekly AI Teacher state
+  const [weeklySubject, setWeeklySubject] = useState("English for Somali Beginners");
+  const [weeklyNumber, setWeeklyNumber] = useState(1);
+  const [weeklyLoading, setWeeklyLoading] = useState(false);
+  const [weeklyPreview, setWeeklyPreview] = useState("");
+  const [weeklyStatus, setWeeklyStatus] = useState("");
+
   useEffect(() => {
     fetch("/api/courses")
       .then((r) => r.json())
@@ -131,6 +138,36 @@ export default function Home() {
       );
     } catch {
       setBroadcastStatus("❌ Khalad ayaa dhacay.");
+    }
+  }
+
+  async function handleWeeklyLesson(sendToTelegram: boolean) {
+    setWeeklyLoading(true);
+    setWeeklyStatus(sendToTelegram ? "AI-ga ayaa casharka diyaarinaya oo diraya..." : "AI-ga ayaa casharka diyaarinaya...");
+    try {
+      const res = await fetch("/api/cron/weekly-lesson", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chatId: sendToTelegram ? chatId : "",
+          subject: weeklySubject,
+          weekNumber: weeklyNumber,
+          secret: adminSecret,
+        }),
+      });
+      const data = await res.json();
+      setWeeklyPreview(data.lesson || "");
+      setWeeklyStatus(
+        data.ok
+          ? sendToTelegram
+            ? `✅ Casharka Todobaadka #${weeklyNumber} waa loo diray ${chatId}!`
+            : `✅ Casharka waa diyaar (${data.provider})!`
+          : `⚠️ ${data.error || data.telegram?.description || "Waa fashilmay"}`
+      );
+    } catch {
+      setWeeklyStatus("❌ Khalad ayaa dhacay.");
+    } finally {
+      setWeeklyLoading(false);
     }
   }
 
@@ -504,6 +541,67 @@ export default function Home() {
 
               {broadcastStatus && (
                 <p className="mt-3 text-xs font-medium text-slate-200">{broadcastStatus}</p>
+              )}
+            </div>
+
+            {/* Weekly AI Teacher & Auto-Scheduling (Limzo / Auto-Poster) */}
+            <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 p-6 md:col-span-2">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-indigo-400" />
+                  <h2 className="text-base font-bold text-white">
+                    AI Bare Todobaadle (Auto-Posting &amp; Scheduling)
+                  </h2>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/15 px-3 py-1 text-[11px] font-semibold text-indigo-300 ring-1 ring-indigo-500/30">
+                  ⏰ Auto-Cron: Jimco kasta 15:00 UTC
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-400">
+                Dooro maaddada (tusaale English ama AI), AI-gu todobaad kasta cashar cusub ayuu diyaarinayaa oo toos ugu dirayaa Channel-kaaga.
+              </p>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <input
+                  value={weeklySubject}
+                  onChange={(e) => setWeeklySubject(e.target.value)}
+                  placeholder="Maaddada (tusaale: English for Beginners)"
+                  className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none sm:col-span-2"
+                />
+                <input
+                  type="number"
+                  min={1}
+                  value={weeklyNumber}
+                  onChange={(e) => setWeeklyNumber(Number(e.target.value))}
+                  placeholder="Week #"
+                  className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  disabled={weeklyLoading}
+                  onClick={() => handleWeeklyLesson(false)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-white ring-1 ring-slate-700 hover:bg-slate-700 disabled:opacity-50"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-400" /> Diyaari Preview (AI)
+                </button>
+                <button
+                  type="button"
+                  disabled={weeklyLoading || !chatId.trim()}
+                  onClick={() => handleWeeklyLesson(true)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                >
+                  <Send className="h-3.5 w-3.5" /> Samee &amp; U Dir Channel-ka Hadda
+                </button>
+              </div>
+
+              {weeklyStatus && <p className="mt-3 text-xs font-medium text-indigo-300">{weeklyStatus}</p>}
+              {weeklyPreview && (
+                <div className="mt-3 whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs leading-relaxed text-slate-200">
+                  {weeklyPreview}
+                </div>
               )}
             </div>
           </div>
