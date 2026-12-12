@@ -509,6 +509,38 @@ export default function Home() {
           </div>
         )}
       </main>
+
+      <footer className="mt-12 border-t border-slate-800/80 bg-slate-950/60 py-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-400 sm:flex-row">
+          <div>🇸🇴 Somali Hub Bot — Open-Source for the Somali Community</div>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="https://dhegeysobuug.substack.com"
+              target="_blank"
+              rel="noreferrer"
+              className="text-blue-400 hover:underline"
+            >
+              🎧 Dhegeyso Buug (Substack)
+            </a>
+            <a
+              href="https://t.me/Mfaratoon"
+              target="_blank"
+              rel="noreferrer"
+              className="text-emerald-400 hover:underline"
+            >
+              📞 Caawin: @Mfaratoon
+            </a>
+            <a
+              href="https://github.com/Faratoon"
+              target="_blank"
+              rel="noreferrer"
+              className="text-slate-300 hover:underline"
+            >
+              💻 GitHub
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
