@@ -13,6 +13,8 @@ import {
   Megaphone,
   CheckCircle2,
 } from "lucide-react";
+import AcademySection, { Course } from "@/components/AcademySection";
+import AnalyticsAndQueue from "@/components/AnalyticsAndQueue";
 
 interface Book {
   id: string;
@@ -20,21 +22,6 @@ interface Book {
   link: string;
   category: string;
   type: string;
-}
-
-interface Lesson {
-  number: number;
-  title: string;
-  link: string;
-  description: string;
-}
-
-interface Course {
-  id: number;
-  name: string;
-  emoji: string;
-  description: string;
-  lessons: Lesson[];
 }
 
 type Tab = "overview" | "books" | "ai" | "manager";
@@ -49,14 +36,10 @@ export default function Home() {
   const [bookQuery, setBookQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState("all");
 
-  // Courses & AI state
+  // Courses state
   const [courses, setCourses] = useState<Course[]>([]);
   const [totalLessons, setTotalLessons] = useState(0);
-  const [activeCourse, setActiveCourse] = useState<number>(0);
-  const [aiQuestion, setAiQuestion] = useState("");
-  const [aiAnswer, setAiAnswer] = useState("");
-  const [aiProvider, setAiProvider] = useState("");
-  const [aiLoading, setAiLoading] = useState(false);
+  const [tgUserName, setTgUserName] = useState("");
 
   // Manager / Broadcast state
   const [chatId, setChatId] = useState("");
@@ -75,6 +58,15 @@ export default function Home() {
   const [addMenuOpen, setAddMenuOpen] = useState(false);
 
   useEffect(() => {
+    // Initialize Telegram Mini App if opened inside Telegram
+    const tg = (window as unknown as { Telegram?: { WebApp?: { ready: () => void; expand: () => void; initDataUnsafe?: { user?: { first_name?: string; username?: string } } } } }).Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe?.user;
+      if (u?.first_name) setTgUserName(u.first_name);
+    }
+
     fetch("/api/courses")
       .then((r) => r.json())
       .then((d) => {
@@ -95,27 +87,6 @@ export default function Home() {
       })
       .catch(() => {});
   }, [bookQuery, selectedCat]);
-
-  async function handleAskAI(e: React.FormEvent) {
-    e.preventDefault();
-    if (!aiQuestion.trim()) return;
-    setAiLoading(true);
-    setAiAnswer("");
-    try {
-      const res = await fetch("/api/ai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: aiQuestion }),
-      });
-      const data = await res.json();
-      setAiAnswer(data.answer || data.error || "Jawaab lama helin");
-      setAiProvider(data.provider || "");
-    } catch {
-      setAiAnswer("Khalad ayaa dhacay isku xirka AI-ga.");
-    } finally {
-      setAiLoading(false);
-    }
-  }
 
   async function handleBroadcast(e: React.FormEvent) {
     e.preventDefault();
@@ -406,94 +377,8 @@ export default function Home() {
           </div>
         )}
 
-        {/* AI & COURSES TAB */}
-        {tab === "ai" && (
-          <div className="grid gap-6 lg:grid-cols-5">
-            {/* Free AI Tutor */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 lg:col-span-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-blue-400" />
-                <h2 className="text-base font-bold text-white">Macallin AI Bilaash ah</h2>
-              </div>
-              <p className="mt-1 text-xs text-slate-400">
-                Weydii su&apos;aal kasta (Gemini Free / DeepSeek). Telegram: <code>/ai su&apos;aal</code>
-              </p>
-
-              <form onSubmit={handleAskAI} className="mt-4 space-y-3">
-                <textarea
-                  rows={3}
-                  value={aiQuestion}
-                  onChange={(e) => setAiQuestion(e.target.value)}
-                  placeholder="Tusaale: Ii sharax sida chatbot loo dhiso..."
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 p-3 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={aiLoading}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
-                >
-                  <Send className="h-4 w-4" /> {aiLoading ? "Fikiraya..." : "Weydii AI"}
-                </button>
-              </form>
-
-              {aiAnswer && (
-                <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
-                  {aiProvider && (
-                    <div className="mb-2 text-[11px] font-semibold text-blue-400">
-                      Provider: {aiProvider}
-                    </div>
-                  )}
-                  {aiAnswer}
-                </div>
-              )}
-            </div>
-
-            {/* Courses Explorer */}
-            <div className="space-y-4 lg:col-span-3">
-              <div className="flex flex-wrap gap-2">
-                {courses.map((c, idx) => (
-                  <button
-                    key={c.id}
-                    onClick={() => setActiveCourse(idx)}
-                    className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                      activeCourse === idx
-                        ? "bg-blue-600 text-white"
-                        : "bg-slate-900 text-slate-400 ring-1 ring-slate-800 hover:text-white"
-                    }`}
-                  >
-                    {c.name} ({c.lessons.length})
-                  </button>
-                ))}
-              </div>
-
-              {courses[activeCourse] && (
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-                  <h3 className="text-base font-bold text-white">{courses[activeCourse].name}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{courses[activeCourse].description}</p>
-                  <div className="mt-4 max-h-[420px] space-y-2 overflow-y-auto pr-1">
-                    {courses[activeCourse].lessons.map((l) => (
-                      <a
-                        key={l.number}
-                        href={l.link}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-start justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-950/70 p-3 hover:border-blue-500/50"
-                      >
-                        <div>
-                          <div className="text-xs font-semibold text-white">
-                            {l.number}. {l.title}
-                          </div>
-                          <div className="mt-0.5 text-[11px] text-slate-400">{l.description}</div>
-                        </div>
-                        <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        {/* AI & COURSES TAB (Academia-style: Progress, Quiz, Certificate, Free AI) */}
+        {tab === "ai" && <AcademySection courses={courses} studentName={tgUserName} />}
 
         {/* GROUPS & CHANNELS MANAGER TAB */}
         {tab === "manager" && (
@@ -668,6 +553,11 @@ export default function Home() {
                   {weeklyPreview}
                 </div>
               )}
+            </div>
+
+            {/* Limzo Analytics, Gamification Leaderboard & Scheduled Queue */}
+            <div className="md:col-span-2">
+              <AnalyticsAndQueue adminSecret={adminSecret} defaultChatId={chatId} />
             </div>
           </div>
         )}
